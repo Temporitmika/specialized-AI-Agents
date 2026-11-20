@@ -1,0 +1,268 @@
+# SEO audit registry: 32 deterministic and 7 semantic checks.
+# Severity belongs to the check, not an individual observation.
+# Critical: indexing is prevented or the wrong page is indexed.
+# Important: indexing remains possible but traffic is materially affected.
+# Minor: hygiene without a direct search-ranking effect.
+# Only numeric thresholds and flags belong in params; reference sets stay in code.
+# Applicability is decided by checks; intentional exclusions use checks.skip.
+
+- id: A1
+  name: robots.txt
+  who: code
+  scope: site
+  severity: critical
+  norm: 200, parseable, includes a Sitemap directive, does not block promoted sections
+- id: A2
+  name: sitemap.xml
+  who: code
+  scope: site
+  severity: critical
+  norm: 200, valid XML, all URLs return 200, no redirects inside
+- id: A3
+  name: Sitemap and crawl mismatch
+  who: code
+  scope: site
+  severity: important
+  norm: no pages appearing in only one of the two lists
+- id: A4
+  name: Page HTTP statuses
+  who: code
+  scope: page
+  severity: critical
+  norm: no 4xx or 5xx responses
+- id: A5
+  name: Redirect chains
+  who: code
+  scope: page
+  severity: critical
+  norm: at most 1 hop, no loops
+  params:
+    max_hops: 1
+- id: A6
+  name: rel=canonical
+  who: code
+  scope: page
+  severity: critical
+  norm: present, absolute, points to 200, not a redirect
+- id: A7
+  name: meta robots and X-Robots-Tag
+  who: code
+  scope: page
+  severity: critical
+  norm: no noindex or nofollow on promoted pages
+- id: A8
+  name: Duplicate URLs
+  who: code
+  scope: site
+  severity: critical
+  norm: homepage variants (http and https, with and without www, with and without a trailing slash) redirect
+    to one form
+- id: A9
+  name: Broken links
+  who: code
+  scope: page
+  severity: important
+  norm: no internal 404s; external 404s are listed
+  params:
+    check_external: true
+- id: A10
+  name: Click depth from homepage
+  who: code
+  scope: page
+  severity: important
+  norm: no deeper than 3
+  params:
+    max_depth: 3
+- id: A11
+  name: Orphan pages
+  who: code
+  scope: page
+  severity: important
+  norm: every page has an internal incoming link
+- id: A12
+  name: Soft 404
+  who: code
+  scope: site
+  severity: critical
+  norm: a nonexistent URL returns 404 rather than 200
+- id: A13
+  name: TTFB
+  who: code
+  scope: page
+  severity: important
+  norm: up to 600 ms
+  params:
+    max_ttfb_ms: 600
+- id: B1
+  name: title
+  who: code
+  scope: page
+  severity: important
+  norm: present, unique across the site, 30-60 characters
+  params:
+    min_len: 30
+    max_len: 60
+    unique: true
+- id: B2
+  name: description
+  who: code
+  scope: page
+  severity: important
+  norm: present, unique, 70-160 characters
+  params:
+    min_len: 70
+    max_len: 160
+    unique: true
+- id: B3
+  name: H1
+  who: code
+  scope: page
+  severity: important
+  norm: exactly one, nonempty
+- id: B4
+  name: Heading hierarchy
+  who: code
+  scope: page
+  severity: minor
+  norm: no skipped levels
+- id: B5
+  name: Image alt
+  who: code
+  scope: page
+  severity: minor
+  norm: filled for every meaningful img
+- id: B6
+  name: Text length
+  who: code
+  scope: page
+  severity: important
+  norm: at least 300 words on a content page
+  params:
+    min_words: 300
+- id: B7
+  name: Duplicate content between pages
+  who: code
+  scope: page
+  severity: important
+  norm: text overlap below 70%
+  params:
+    max_overlap: 0.7
+- id: B8
+  name: URL shape
+  who: code
+  scope: page
+  severity: minor
+  norm: human-readable, Latin characters, no long query parameters
+  params:
+    max_query_params: 2
+    require_ascii: true
+- id: B9
+  name: title reflects content
+  who: llm
+  scope: page
+  severity: important
+  norm: title matches the page content
+- id: B10
+  name: title and H1 consistency
+  who: llm
+  scope: page
+  severity: important
+  norm: same subject, without mechanical duplication
+- id: B11
+  name: Description quality
+  who: llm
+  scope: page
+  severity: minor
+  norm: reads as a snippet rather than a text fragment
+- id: B12
+  name: Topic cannibalization
+  who: llm
+  scope: page
+  severity: important
+  norm: no two pages compete for the same query
+- id: B13
+  name: Meaningful alt
+  who: llm
+  scope: page
+  severity: minor
+  norm: describes the image rather than its filename
+- id: C1
+  name: JSON-LD
+  who: code
+  scope: page
+  severity: important
+  norm: present, valid JSON, recognized schema.org type
+- id: C2
+  name: Required schema fields
+  who: code
+  scope: page
+  severity: important
+  norm: filled for the declared type
+- id: C3
+  name: Breadcrumb markup
+  who: code
+  scope: page
+  severity: minor
+  norm: BreadcrumbList on nested pages
+- id: C4
+  name: Open Graph
+  who: code
+  scope: page
+  severity: minor
+  norm: og:title, og:description, og:image and og:url are filled; image returns 200
+- id: C5
+  name: Twitter Card
+  who: code
+  scope: page
+  severity: minor
+  norm: basic set present
+- id: C6
+  name: viewport
+  who: code
+  scope: page
+  severity: important
+  norm: width=device-width, initial-scale=1
+- id: C7
+  name: html lang
+  who: code
+  scope: page
+  severity: minor
+  norm: specified, standard language code
+- id: C8
+  name: hreflang
+  who: code
+  scope: site
+  severity: minor
+  norm: reciprocal links for multilingual sites, x-default present
+- id: C9
+  name: HTTPS
+  who: code
+  scope: site
+  severity: critical
+  norm: valid certificate, more than 30 days until expiry
+  params:
+    min_days_left: 30
+- id: C10
+  name: Mixed content
+  who: code
+  scope: page
+  severity: important
+  norm: no http resources on an https page
+- id: C11
+  name: HTTP to HTTPS redirect
+  who: code
+  scope: site
+  severity: critical
+  norm: '301'
+- id: C12
+  name: Appropriate schema type
+  who: llm
+  scope: page
+  severity: minor
+  norm: Article on an article, Product on a product
+- id: C13
+  name: Open Graph text reflects page
+  who: llm
+  scope: page
+  severity: minor
+  norm: not a template identical across the whole site
