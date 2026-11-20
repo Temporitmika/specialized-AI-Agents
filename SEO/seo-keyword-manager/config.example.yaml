@@ -1,5 +1,5 @@
 site:
-  name: Лист и глина
+  name: Name of your site
   profile: site-profile.md
   core: core.json
 
