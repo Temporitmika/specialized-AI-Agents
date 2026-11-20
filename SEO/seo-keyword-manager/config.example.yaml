@@ -1,0 +1,47 @@
+site:
+  name: Лист и глина
+  profile: site-profile.md
+  core: core.json
+
+language: en
+query_language: ru
+
+models:
+  author:
+    model: YOUR_AUTHOR_MODEL_ID
+    structured_output: false
+  critic:
+    model: YOUR_CRITIC_MODEL_ID
+    structured_output: false
+  model_retries: 2
+  timeout: 30
+  max_output_tokens: 2048
+
+wordstat:
+  folder_id: YOUR_YANDEX_CLOUD_FOLDER_ID
+  regions: [225]
+  quota_path: wordstat-quota.sqlite3
+  hourly_limit: 100
+  run_limit: 100
+  retry_reserve: 5
+  retries: 1
+  rps: 10
+  timeout: 30
+
+demand:
+  seed_limit: 70
+  candidate_limit: 20
+  num_phrases: 100
+  min_count: 30
+  move_pct: 20
+  borderline_factor: 3
+  low_streak_limit: 3
+
+selection:
+  hypothesis_limit: 10
+  recent_excluded_limit: 20
+  review_limit: 2
+
+output:
+  directory: runs
+  journal: runs.jsonl

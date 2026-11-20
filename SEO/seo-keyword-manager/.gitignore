@@ -1,0 +1,38 @@
+# Local configuration, credentials and input files
+.env
+.env.*
+!.env.example
+/config.yaml
+/config.yml
+/config.*.yaml
+/config.*.yml
+!/config.example.yaml
+/site-profile.md
+/core.json
+/work/
+/sites/
+
+# Run outputs, quota records, locks and local schedules
+runs/
+*.jsonl
+*.sqlite3
+*.sqlite3-*
+*.json.lock
+*.tmp
+schedule*.yaml
+schedule*.yml
+schedule*.json
+*.plist
+
+# Python environments, caches and filesystem metadata
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
