@@ -1,0 +1,22 @@
+# Local settings and credentials
+*.yaml
+*.yml
+!/config.example.yaml
+.env
+.env.*
+!/.env.example
+
+# Run artifacts and personal schedules
+runs/
+data.json
+report.md
+*.jsonl
+*.plist
+schedule*.json
+
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

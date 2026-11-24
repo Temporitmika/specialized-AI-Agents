@@ -1,0 +1,32 @@
+site: https://example.org
+language: en
+
+window:
+  indexing_days: 28
+  queries_days: 14
+queries:
+  top_by_impressions: 100
+  outliers: 25
+diagnostics:
+  skip: []
+
+webmaster:
+  timeout: 30
+  retries: 2
+run_timeout: 900
+
+models:
+  author:
+    model: openai/gpt-6-luna
+  critic:
+    model: deepseek/deepseek-v4.1-flash-1017
+    structured_output: false
+  max_output_tokens: 24576
+  timeout: 180
+  model_retries: 1
+review:
+  max_iterations: 2
+
+output:
+  directory: runs
+  journal: runs.jsonl
