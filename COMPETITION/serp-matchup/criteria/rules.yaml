@@ -1,0 +1,21 @@
+- id: absent
+  who: code
+  severity_high: important
+  severity_low: minor
+  params:
+    freq_high: 1000
+
+- id: behind
+  who: code
+  severity_high: important
+  severity_low: minor
+  params:
+    gap_positions: 5
+
+- id: mismatch
+  who: llm
+  severity: important
+
+- id: thin
+  who: llm
+  severity: minor

@@ -1,0 +1,38 @@
+[
+  {
+    "query": "ремонт кофемашин",
+    "cluster_id": "K1",
+    "cluster_name": "Ремонт кофемашин",
+    "status": "active",
+    "source": "Ручная разметка",
+    "measurement": {"value": 1000, "date": "2026-11-01", "regions": ["213"]},
+    "target_page": "/remont"
+  },
+  {
+    "query": "ремонт кофемашин с выездом",
+    "cluster_id": "K1",
+    "cluster_name": "Ремонт кофемашин",
+    "status": "active",
+    "source": "Ручная разметка",
+    "measurement": {"value": 350, "date": "2026-11-01", "regions": ["213"]},
+    "target_page": "/remont/na-domu"
+  },
+  {
+    "query": "чистка кофемашин",
+    "cluster_id": "K2",
+    "cluster_name": "Чистка кофемашин",
+    "status": "active",
+    "source": "Ручная разметка",
+    "measurement": {"value": 800, "date": "2026-11-01", "regions": ["213"]},
+    "target_page": "https://service.example/chistka"
+  },
+  {
+    "query": "обслуживание кофемашин",
+    "cluster_id": "K3",
+    "cluster_name": "Обслуживание кофемашин",
+    "status": "active",
+    "source": "Ручная разметка",
+    "measurement": {"value": 600, "date": "2026-11-01", "regions": ["213"]},
+    "target_page": "/obsluzhivanie"
+  }
+]

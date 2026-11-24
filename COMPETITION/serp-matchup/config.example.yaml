@@ -1,0 +1,40 @@
+site: https://service.example
+language: en
+
+# Relative input and output paths are based on this configuration file.
+core: core.json
+competitors: []
+clusters:
+  max_per_run: 10
+
+serp:
+  region: 213
+  folder_id: YOUR_YANDEX_CLOUD_FOLDER_ID
+  depth: 20
+  rps: 1
+  timeout: 30
+  retries: 2
+crawl:
+  delay_sec: 1
+  timeout: 15
+  respect_robots: true
+  user_agent: SERP-Matchup
+run_timeout: 900
+
+models:
+  # Choose model IDs available to your OpenRouter account before running.
+  author:
+    model: openai/gpt-6-luna
+    structured_output: false
+  critic:
+    model: deepseek/deepseek-v4.1-flash-1017
+    structured_output: false
+  max_output_tokens: 24576
+  timeout: 180
+  model_retries: 1
+review:
+  max_iterations: 2
+
+output:
+  directory: runs
+  journal: runs.jsonl

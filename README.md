@@ -10,6 +10,10 @@ A collection of AI agents for specific tasks. Each agent can be installed and ru
 - [SEO Keyword Manager 0.2.0](./SEO/seo-keyword-manager/README.md) maintains an existing keyword list for one site. It measures demand with Yandex Wordstat and uses OpenRouter models to propose and review changes.
 - [SEO Webmaster](./SEO/seo-webmaster/README.md) reads indexing data, search queries and diagnostics for a verified site in Yandex Webmaster and produces a report in English or Russian.
 
+## Competition
+
+- [SERP Matchup](./COMPETITION/serp-matchup/README.md) compares a site's pages with competing pages in Yandex search results for the leading query in each keyword cluster. Its report links suggested changes to evidence from the compared pages.
+
 ## License
 
 [MIT](./LICENSE)
