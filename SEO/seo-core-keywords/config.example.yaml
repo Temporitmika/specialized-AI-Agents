@@ -1,0 +1,53 @@
+# Keyword research for a corporate services website or a manufacturer catalog.
+# The crawler reads up to 300 HTML pages. Online stores are outside its scope.
+site:
+  url: https://service.example
+  region: 65                 # Numeric Wordstat region ID (Novosibirsk in this example).
+  section: /                 # Use /services to limit the crawl to that section.
+  priorities: []             # For example, ["repair", "diagnostics"].
+  stop_topics: []            # Topics to exclude.
+  language: ru               # Language for the profile, report and model explanations (ru or en).
+  min_demand: 1              # Minimum number of impressions; must be positive.
+query_language: ru           # Language of the search phrases.
+
+crawl:
+  max_pages: 300             # Number of successfully read HTML pages (1 to 300).
+  max_requests: 900          # Includes failed requests, sitemaps and redirects.
+  delay_sec: 0.5
+  timeout_sec: 45
+
+wordstat:
+  folder_id: your-yandex-folder-id    # Replace with your Yandex Cloud folder ID.
+  quota_path: wordstat-quota.sqlite3  # Configurations can share the same quota database.
+  hourly_limit: 300                   # Local limit per rolling hour. Check your folder quota.
+  run_limit: 300
+  retry_reserve: 15                   # Must be smaller than both limits above.
+  retries: 3                          # Retries per measurement.
+  rps: 30                             # Requests per second.
+  timeout: 90                         # Seconds per request.
+  num_phrases: 150                    # Phrases requested per GetTop response (1 to 2000).
+  candidate_limit: 300                # Maximum number of candidates sent for selection.
+
+models:
+  max_calls: 36                       # Total request attempts across both roles.
+  review_limit: 9                     # Critic attempts per run (1 to 9).
+  author:
+    model: provider/author-model      # Replace with an OpenRouter model ID.
+    context_tokens: 221184            # Combined input and output budget within the model context window.
+    max_input_tokens: 196608          # Input limit including instructions.
+    max_output_tokens: 24576          # Reserved output tokens.
+    timeout: 270                      # Seconds per attempt.
+    model_retries: 6                  # Retries within the shared request budget.
+    structured_output: false          # false requests JSON in the prompt; true uses an API schema.
+  critic:
+    model: provider/critic-model      # Replace with an OpenRouter model ID.
+    context_tokens: 245760
+    max_input_tokens: 196608
+    max_output_tokens: 49152
+    timeout: 270
+    model_retries: 6                  # Each retry also counts toward review_limit.
+    structured_output: false
+
+# Relative paths, including quota_path, start in the selected YAML file’s directory.
+directory: runs
+journal: runs.jsonl
