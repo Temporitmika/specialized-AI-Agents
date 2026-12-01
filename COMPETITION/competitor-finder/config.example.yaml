@@ -1,0 +1,34 @@
+site:
+  url: https://service.example
+  region: 65
+  region_name: null  # Optional. Use a verified name for the region code.
+# Number of competitors requested (1 to 20).
+top_n: 10
+# Optional input files. Relative paths start in the directory containing this YAML file.
+profile: null
+core: null
+excluded_domains: []
+search:
+  folder_id: your-yandex-folder-id
+  max_calls: 100
+  retries: 2
+  rps: 1
+  timeout: 30
+crawl:
+  max_pages: 300
+  max_requests: 900
+  delay_sec: 0.5
+  timeout_sec: 45
+models:
+  author_max_calls: 36
+  critic_max_calls: 3  # Candidate reviews only. The profile gets one separate review call.
+  author:
+    model: provider/author-model
+    # Set the token limits for the selected author model.
+    context_tokens: 1050000
+    max_input_tokens: 922000
+  critic:
+    model: provider/critic-model
+# Relative result and journal paths start in the directory containing this YAML file.
+directory: runs
+journal: runs.jsonl

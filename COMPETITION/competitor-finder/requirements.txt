@@ -1,0 +1,9 @@
+httpx==0.28.1
+lxml==6.1.2
+Protego==0.6.2
+pydantic==2.13.5
+python-dotenv==1.2.3
+PyYAML==6.0.3
+httpx2==2.13.0
+openai==3.16.2
+pydantic-ai-slim[openrouter]==2.42.0
