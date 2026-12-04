@@ -1,12 +1,29 @@
-# SERP Matchup
+# SERP Matchup — compare your pages with competitors in Yandex search results
 
-English · [Русский](README.ru.md)
+**Agent version: 0.2.0**
 
-SERP Matchup shows which page from your site ranks highest in Yandex for each selected keyword cluster. It compares that page with the highest-ranking external result and, optionally, the highest-ranking result from your list of competitors. The report shows the positions, the evidence from each pair of pages and suggested edits to specific URLs. You can run it in English or Russian.
+English · [Русский](README.ru.md) · [Agent catalog](../../README.md)
+
+Find out which of your pages ranks highest in Yandex for the leading query in each selected keyword cluster. The agent compares it with the highest-ranking page from another site and suggests edits supported by the content of both pages.
+
+## What you get
+
+- **Page rankings.** See your highest-ranking page and the position of your intended target page if it appears within the search depth.
+- **Competitor comparisons.** See how each pair of pages differs in purpose, headings and content. Each suggested edit identifies a URL and the evidence for the change. Supply a competitor list to get an additional comparison with the best result from those domains.
+
+## Example result
+
+In the sample keyword list, “ремонт кофемашин” (coffee machine repair) has a measured frequency of 1,000 and “ремонт кофемашин с выездом” (on-site coffee machine repair) has 350. Both are in one cluster, so the agent checks the first query. [Sample keyword list](examples/core.example.json)
+
+**Illustrative result.** Your article ranks 8th, your target service page `/remont` ranks 15th, and a competitor’s service page ranks 1st. The report compares your article with the competitor’s page and separately records the position of `/remont`. You can see whether the page you are promoting is the one that actually ranks highest for the query.
+
+## Requirements
+
+- Python 3.13 on a Unix-like system. The agent uses Unix file locking and signal handlers. Installation and execution were verified with Python 3.13.12 on macOS (arm64).
+- A site URL, a Yandex search region and a keyword list with clusters, target pages and measured search frequencies. A list of competitor domains is optional.
+- Access to Yandex Search API and an OpenRouter key. Search and model calls may incur charges. The agent uses Yandex’s Russian search type and can write the report in English or Russian.
 
 ## Quick start
-
-Use Python 3.13 on a Unix-like system. The agent uses Unix file locking and signal handlers. Installation and execution were verified with Python 3.13.12 on macOS (arm64).
 
 From the root of the `specialized-ai-agents` repository, enter the agent directory and install its runtime dependencies in a virtual environment.
 
@@ -37,22 +54,28 @@ Run the comparison from the agent directory. The command uses the two external s
 .venv/bin/python scripts/serp_matchup.py --config config.yaml
 ```
 
-To run from another directory, use the absolute paths to the agent's Python interpreter, script and your chosen configuration. Relative paths in `core`, `output.directory` and `output.journal` start in the configuration directory. Place `.env` alongside that configuration.
+Open `report.md` at the path printed in the summary.
+
+<details>
+<summary>Run from another directory</summary>
+
+Use the absolute paths to the agent's Python interpreter, script and your chosen configuration. Relative paths in `core`, `output.directory` and `output.journal` start in the configuration directory. Place `.env` alongside that configuration.
 
 ```sh
 agent_dir="/absolute/path/to/specialized-ai-agents/COMPETITION/serp-matchup"
 "$agent_dir/.venv/bin/python" "$agent_dir/scripts/serp_matchup.py" --config "/absolute/path/to/config.yaml"
 ```
 
-## How pages are selected
+</details>
+
+<details>
+<summary>Keyword list format, page selection and additional settings</summary>
 
 For each phrase you want to compare, supply `query`, `cluster_id`, `cluster_name`, `source`, `target_page` and a measured frequency in `measurement.value`. Set `status` to `active`. Include `measurement.date` and `measurement.regions` when known. The agent reads the keyword list and selects the active phrase with the highest measured frequency in each cluster. Zero is a valid measurement. Ties go to the first phrase in file order. The agent then processes up to `clusters.max_per_run` clusters, starting with the highest frequencies.
 
-For example, the sample repair cluster contains “ремонт кофемашин” (1,000) and “ремонт кофемашин с выездом” (350). The first phrase goes to Yandex. Suppose your site’s guide ranks 8th, its target page `/remont` ranks 15th, and an external service page ranks 1st. The agent compares the guide with that service page and records the target page's position separately. If none of your pages appear in the observed results, it uses `/remont` for comparison. If the same rival page is also the best result among your listed competitors, one comparison covers both roles.
+If none of your pages appear in the observed results, the agent uses the target page from your keyword list for comparison. If the top external page also ranks highest among your listed competitors, one comparison covers both roles.
 
 Set `serp.depth` to the number of positions to check per phrase (1–250). An interrupted or incomplete measurement can establish observed positions. Only complete measurements establish that a site is absent within the checked depth and contribute to aggregate visibility. The crawler extracts headings and other features from the returned HTML. Pages that rely on JavaScript may yield little evidence. The author assesses differences in page purpose and content, and the critic checks the report against the collected facts. [Comparison guide](docs/instructions/en/guide.md)
-
-## Other settings
 
 | Setting | Effect |
 | --- | --- |
@@ -63,7 +86,9 @@ Set `serp.depth` to the number of positions to check per phrase (1–250). An in
 | `serp.timeout`, `crawl.timeout`, `models.timeout`, `run_timeout` | Limit one search request, one page request, one model attempt and the full run, respectively, in seconds. |
 | `models.model_retries`, `review.max_iterations` | Limit extra attempts for each model call and the number of critic reviews. A single review allows no subsequent revision. |
 
-## Read the results
+</details>
+
+## How to read the result
 
 With the default settings, `runs/<run_id>/report.md` holds the latest saved report. In the same directory, `data.json` holds the collected rankings, page pairs, findings and review notes, and `attempts.jsonl` records model attempts. The command appends its summary to `runs.jsonl`. For changes in rank across runs, the agent looks up a previous complete measurement for the same query, site, region, depth and search method.
 
@@ -76,12 +101,14 @@ With the default settings, `runs/<run_id>/report.md` holds the latest saved repo
 
 The command exits with code 0 for `ok` and `partial`, and 1 for `error` and `aborted`. If the configuration cannot be read, the command returns `invalid_config` before creating a run.
 
-## API usage and data
+## Data and costs
 
 Yandex Search API receives each selected phrase, the region, cloud folder ID and search parameters. The agent fetches the selected pages directly from their sites. OpenRouter receives the queries, URLs, observed positions and extracted page features for the author. The critic receives the report and supporting facts, including selected keyword measurements. When revising, the author also receives the reviewed report and the critic's notes.
 
 The summary's `yandex_requests` counts search requests including retries. Check Yandex billing for the charge. `openrouter_cost_usd` adds only the costs OpenRouter supplied. `openrouter_attempts_without_cost` counts attempts for which the cost is unknown. See `attempts.jsonl` for available token counts and costs by attempt.
 
-## License
+## Documentation and license
 
-[MIT](../../LICENSE)
+- [How the agent compares pages and supports its recommendations](docs/instructions/en/guide.md)
+- [Sample configuration](config.example.yaml) · [Sample keyword list](examples/core.example.json)
+- [MIT license](../../LICENSE)

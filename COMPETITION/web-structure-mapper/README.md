@@ -1,14 +1,26 @@
-# Web Structure Mapper
+# Web Structure Mapper — compare a site’s structure with competitors’ sites
 
-English · [Русский](./README.ru.md)
+**Agent version: 0.2.0**
 
-Web Structure Mapper compares the structure of a site with the structures of its selected competitors. It builds site maps from observed pages, compares sections, and saves a report with recommendations and supporting evidence.
+English · [Русский](./README.ru.md) · [Agent catalog](../../README.md)
+
+Web Structure Mapper compares a site's structure with those of selected competitors. The AI agent builds maps from observed pages and prepares recommendations with supporting evidence.
+
+## What you get
+
+Use the site trees and section comparisons to choose which competitor sections to investigate. The report shows crawl coverage and links to pages and observations supporting each recommendation.
+
+## Example result
+
+For example, a service company compares its site with 2 competitors. The report could show a separate maintenance section at one competitor and no such section in the reviewed part of its own site, with page links and coverage limitations. This is a hypothetical example. Site addresses are set in the [configuration example](./config.example.yaml).
+
+## Requirements
+
+A POSIX system, Python 3.11 or later, internet access and `make` for the commands below. You need an OpenRouter key with access to author and critic models. Model calls can incur charges; check prices and limits before running.
 
 ## Quick start
 
-You need a POSIX system, Python 3.11 or later, internet access, and an OpenRouter API key with access to author and critic models. Model requests can incur charges. `make` is optional.
-
-Start in the repository root. These commands keep the project files in a sibling directory named `mapper-client`.
+Download or clone the repository and start in its root. Configuration is saved in `mapper-client` beside the repository:
 
 ```sh
 cd COMPETITION/web-structure-mapper
@@ -16,15 +28,20 @@ make install
 make init CONFIG=../../../mapper-client/config.yaml
 ```
 
-Choose another Python executable with `make install PYTHON=python3.13` if needed. Initialization creates the YAML and adjacent `.env` only when missing. In `../../../mapper-client/config.yaml`, set `site`, the `competitors` addresses, and available OpenRouter model IDs in `models.author.model` and `models.critic.model`. Check the models' token limits and adjust the settings. Set `OPENROUTER_API_KEY` in `../../../mapper-client/.env`.
+In the generated YAML, set your HTTP(S) site address in `site`, competitor addresses in `competitors`, available models in `models.author.model` and `models.critic.model`, and their token limits. English is the default for the report and discussion. Set `language: ru` for Russian. Section names, quotations and URLs retain their original form. Set `OPENROUTER_API_KEY` in the adjacent `.env`.
 
 ```sh
 make run CONFIG=../../../mapper-client/config.yaml
 ```
 
-English is the default report language. Set `language: ru` in the YAML for Russian. Section names, quotations and URLs retain their original form.
+Open `report.md` in the run directory printed by the command.
 
-You can also install the agent directly from its directory.
+`make init` preserves existing files. Select another Python version with `make install PYTHON=python3.13`. See [setup and run](./docs/instructions/en/guide.md#setup-and-run).
+
+<details>
+<summary>Run without make</summary>
+
+From the agent directory, run:
 
 ```sh
 python3 -m venv .venv
@@ -34,33 +51,24 @@ if [ ! -e ../../../mapper-client/config.yaml ]; then cp -n config.example.yaml .
 if [ ! -e ../../../mapper-client/.env ]; then (umask 077; cp -n .env.example ../../../mapper-client/.env); fi
 ```
 
-After editing both files, run the agent.
+Fill in both files and run:
 
 ```sh
 .venv/bin/python scripts/web_structure_mapper.py --config ../../../mapper-client/config.yaml
 ```
 
-`make test` checks the installation without keys or paid requests. It also runs the tests if present. See the [guide](./docs/instructions/en/guide.md) for crawl limits, review and interpreting results.
+</details>
 
-## Results
+`make test` checks the installation without a key or external requests. It also runs tests when present.
 
-By default, each run is saved in `runs/<run_id>/` beside the YAML. `output.directory` changes the location.
+## How to read the result
 
-- `report.md` contains comparisons, recommendations, site trees and coverage.
-- `run.json` contains status, settings, counts and model usage.
-- `data.json` contains observations, mappings and recommendation discussions.
-- `attempts.jsonl` records admitted model attempts. `model-io.jsonl` records requests and responses when `output.save_model_io: true`.
-
-`completed` means crawl, comparison and review finished. `partial` means some coverage, comparison or review is incomplete. Available results are saved. For the direct Python command, both return exit code 0. Settings, key or argument errors return 2, and handled run errors return 1. `make` may return its own nonzero code.
+Results are in `runs/<run_id>/` beside the YAML. `report.md` contains comparisons, recommendations, trees and coverage; `data.json` contains observations and evidence; `run.json` records status and costs. `completed` means crawl, comparison and review finished. `partial` means an incomplete result. A section absent from reviewed pages is not necessarily absent from the whole site. See [reading the report](./docs/instructions/en/guide.md#reading-the-report) and [statuses](./docs/instructions/en/guide.md#results-and-status).
 
 ## Data and costs
 
-The agent requests pages from the configured sites. OpenRouter and the selected model providers receive comparison and review material derived from collected pages, including URLs and text. Costs depend on the models and usage. If any attempt has no reported cost, `usage.cost_usd` is `null`. `usage.known_cost_usd` sums known costs. With no attempts both are 0.
-
-The example enables `output.save_model_io: true`, saving model requests and responses locally. These files and the other results may contain site data. Keep them and the key private. Set it to `false` to omit the exchange log.
+The agent requests pages from configured sites. OpenRouter and model providers receive comparison material, including page URLs and content. The configuration example saves model requests and responses locally. Set `output.save_model_io: false` to disable the exchange log. Protect the key and results. See [cost reporting](./docs/instructions/en/guide.md#results-and-status).
 
 ## Documentation and license
 
-- [English guide](./docs/instructions/en/guide.md) · [Russian guide](./docs/instructions/ru/guide.md)
-- [Configuration example](./config.example.yaml) · [Key file example](./.env.example)
-- [MIT license](../../LICENSE)
+[English guide](./docs/instructions/en/guide.md) · [Инструкция на русском](./docs/instructions/ru/guide.md) · [Configuration example](./config.example.yaml) · [Key file example](./.env.example) · [MIT license](../../LICENSE)

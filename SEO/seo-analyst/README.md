@@ -1,14 +1,17 @@
-# SEO Analyst — AI SEO Audit Tool for Websites
+# SEO Analyst — technical SEO audit of a website
 
-English · [Русский](./README.ru.md)
+**Agent version: 0.2.0**
 
-SEO Analyst is a local Python tool for website SEO audits. It combines 32 automated checks with 7 AI-assisted checks and produces a Markdown report in English or Russian. It checks crawlability, metadata, page content and structured data, using OpenRouter for content analysis and report review.
+English · [Русский](./README.ru.md) · [Agent catalog](../../README.md)
 
-Use it to investigate technical SEO issues on a site you manage, prepare a client audit, or review pages after a content or website update. Each finding retains its check identifier, severity and affected URLs so you can trace the report back to the collected evidence.
+SEO Analyst audits a website’s technical SEO and helps identify pages that need fixes. It combines 32 automated and 7 semantic checks in a report with finding severity and example URLs.
 
-The current version is **0.2.0**.
+## What you get
 
-## What you can audit
+Prioritize fixes using finding severity, affected-page counts, example URLs and recommendations. Supported exceptions are listed separately while retaining the original findings.
+
+<details>
+<summary>Checks and scope</summary>
 
 The supplied registry contains 39 SEO checks. Python handles 32 checks; the author model handles 7 checks requiring interpretation of page content.
 
@@ -21,25 +24,19 @@ The supplied registry contains 39 SEO checks. Python handles 32 checks; the auth
 
 The [SEO audit guide](./docs/instructions/en/guide.md) explains the rules and their exceptions. These are the tool's audit criteria, not a guarantee of search engine rankings. The agent does not measure search traffic, backlinks, keyword positions or Core Web Vitals, and does not edit your website.
 
-## What you get
+</details>
 
-Each run has its own result directory. The report groups findings into **Critical**, **Important** and **Minor**, with affected-page counts, example URLs and recommendations. Supported exceptions appear separately without silently removing the original findings.
+## Example result
 
-- `report.md` — the latest successfully written report, including a draft if a later phase fails.
-- `findings.json` — programmatic findings and their evidence.
-- `analysis.json` — accepted results of the AI-assisted checks.
-- `attempts.jsonl` — one record per model attempt, with outcome, tokens and reported cost when available.
-- `runs.jsonl` — a shared run journal with status, remaining reviewer issues and usage totals.
+**Illustrative example:** “Important — `https://example.com/services` has no description. Add a unique description of 70–160 characters.” Check B2’s severity and rule appear in the [rule registry](./criteria/rules.yaml).
 
-Files appear as their phases finish; a failed early run may have no report or model-attempt file. See [Reports and run statuses](#reports-and-run-statuses) for interpretation.
+## Requirements
+
+You need Python 3.13, access to the site and OpenRouter, an OpenRouter API key and sufficient credit. Obtain the site owner’s permission to crawl; model requests may incur charges. `make` is optional; Chromium is needed only for JavaScript rendering.
 
 ## Quick start
 
-You need Python, internet access to the target website and OpenRouter, and an OpenRouter API key with sufficient credits. `make` is optional. Chromium is needed only when enabling JavaScript rendering.
-
-An independent copy was tested on macOS 27.2.1 (ARM64) with Python 3.13.12. All pinned dependencies installed in a clean environment from wheels verified against PyPI. Full audits in both languages completed with simulated website and model responses. Live model calls and JavaScript rendering remain outside this compatibility check.
-
-Download or clone the containing repository and enter `SEO/seo-analyst`. If you received this folder separately, enter that folder instead. Keep `scripts/`, `criteria/`, `prompts/` and `docs/instructions/` together.
+Start at the root of the `specialized-ai-agents` repository. Keep `scripts/`, `criteria/`, `prompts/` and `docs/instructions/` together.
 
 ```sh
 cd SEO/seo-analyst
@@ -58,7 +55,17 @@ Edit the generated files:
 make run
 ```
 
-This command starts a website crawl and paid model requests. The terminal prints the final status and result directory.
+This command starts a website crawl and model requests that may incur charges. The terminal prints the final status and result directory.
+
+<details>
+<summary>Compatibility check</summary>
+
+An independent copy was tested on macOS 27.2.1 (ARM64) with Python 3.13.12. All pinned dependencies installed in a clean environment from wheels verified against PyPI. Full audits in both languages completed with simulated website and model responses. Live model calls and JavaScript rendering remain outside this compatibility check.
+
+</details>
+
+<details>
+<summary>Without make and JavaScript rendering</summary>
 
 Without `make`, use these equivalent commands from the agent folder:
 
@@ -83,7 +90,10 @@ make install-browser
 .venv/bin/python -m playwright install chromium
 ```
 
-## Commands
+</details>
+
+<details>
+<summary>Commands</summary>
 
 Run these from the agent folder. The installation target installs the pinned dependencies in `.venv`; it is not an automatic update to newer package versions.
 
@@ -110,7 +120,10 @@ The `.env` file must be next to the selected configuration. Relative output path
 
 Press `Ctrl+C` to request interruption. There is no background service to start or stop, and no automatic scheduler or resume command. A new invocation creates a new run.
 
-## Configuration
+</details>
+
+<details>
+<summary>Configuration</summary>
 
 Start with [config.example.yaml](./config.example.yaml). For ordinary use, edit only your configuration and `.env`; keep the supplied rules and model instructions intact.
 
@@ -139,7 +152,10 @@ Use YAML numbers and booleans, not quoted strings, for numeric and boolean setti
 
 Structured analysis and review responses undergo local validation in both modes. Setting `structured_output: true` requires model/provider support; report text remains plain text. A value of `review.max_iterations: 1` means one critic review with **no subsequent author revision**.
 
-## How the audit works
+</details>
+
+<details>
+<summary>How the audit works</summary>
 
 1. Load the selected configuration, `.env`, rules and instructions; check the homepage before creating a run.
 2. Crawl internal links and perform the programmatic SEO checks.
@@ -149,7 +165,17 @@ Structured analysis and review responses undergo local validation in both modes.
 
 Pydantic AI sends all model requests through OpenRouter. The author and critic have no browsing or command-execution tools. Their instructions require them to preserve supplied URLs, counts, priorities and quotations. Generated conclusions still require human judgment.
 
-## Reports and run statuses
+</details>
+
+## How to read the result
+
+- `report.md` — the latest successfully written report, including a draft if a later phase fails.
+- `findings.json` — programmatic findings and their evidence.
+- `analysis.json` — accepted results of the AI-assisted checks.
+- `attempts.jsonl` — one record per model attempt, with outcome, tokens and reported cost when available.
+- `runs.jsonl` — a shared run journal with status, remaining reviewer issues and usage totals.
+
+Files appear as each phase finishes; an early failure may leave no report or attempt log.
 
 With default output settings, a run produces files under:
 
@@ -176,19 +202,8 @@ Successful audit execution returns exit code `0`; preflight or audit failures re
 
 Summary totals count violated check records by severity, not the sum of affected URLs. A site can therefore have one finding affecting many pages. A supported exception in the report does not reduce the original finding count.
 
-## API costs and data handling
-
-OpenRouter requests are paid according to the models and providers you choose. This agent does not enforce a dollar budget or the price restrictions used in its development examples. Crawl limits, retries and review iterations affect the amount of work but do not guarantee a maximum charge.
-
-The model receives collected page URLs, metadata, headings, image URLs and alt text, structured-data types, text excerpts and findings. Analysis uses the first 500 words per collected HTML page and up to five finding examples per check. Report generation and review also receive full finding records and prepared evidence; review includes the current report. These data leave your machine through OpenRouter and its selected model provider. Local execution does not mean offline analysis.
-
-The API key is read only from `.env` beside the selected configuration, without shell sourcing or environment-variable interpolation. It is used for authentication and is not intentionally included in model prompts or result files. The model connection verifies TLS certificates. The site crawler deliberately permits invalid site certificates so that the certificate check can report them.
-
-`attempts.jsonl` records phase, role, model, attempt number, duration, outcome, error code, HTTP status, input/output tokens, reasoning tokens when reported (`reasoning_tokens`), visible response length in characters (`visible_output_chars`), normalized `finish_reason`, a validated provider identifier (`provider`) and reported USD cost. The text of reasoning is not recorded. Unknown finish reasons use `unknown`; unavailable provider identifiers use `null`. Missing usage values are `null`; reported zero remains zero. Summary totals add known values and count attempts with unknown values. A network interruption can leave actual charges unknown, so the local journal is not a replacement for the OpenRouter bill.
-
-Local reports can contain site content and URLs. Keep `.env`, personal configurations and run outputs out of version control. If you use custom configuration names or output paths, add those destinations to your own ignore rules as needed. `.gitignore` does not protect files already tracked by Git.
-
-## Limitations and troubleshooting
+<details>
+<summary>Limitations and troubleshooting</summary>
 
 Failed attempts include `exception_types`: a bounded chain of fixed exception-type labels, with `unknown` for unrecognized types. Successful attempts have an empty list. Exception text, headers and tracebacks are not recorded.
 
@@ -216,7 +231,10 @@ The overall time budget is not a hard wall-clock cutoff: an operation already in
 | `run_timeout` | Review the saved artifacts and time budget before starting again. |
 | Cannot create or write audit results | Check output paths, write permissions and the existing journal. |
 
-## FAQ
+</details>
+
+<details>
+<summary>FAQ</summary>
 
 **Do I need a ChatGPT, Claude or Codex subscription?** No. Model access uses an OpenRouter API key and credits; application subscriptions are not used.
 
@@ -230,9 +248,24 @@ The overall time budget is not a hard wall-clock cutoff: an operation already in
 
 **Will fixing every finding improve rankings?** The agent reports issues against its supplied rules. It does not establish search-ranking causes or promise traffic growth.
 
-## Documentation and contributing
+</details>
 
-- [English SEO audit guide](./docs/instructions/en/guide.md) — criteria, interpretation and recommendations.
+## Data and costs
+
+OpenRouter requests are paid according to the models and providers you choose. This agent does not enforce a dollar budget or the price restrictions used in its development examples. Crawl limits, retries and review iterations affect the amount of work but do not guarantee a maximum charge.
+
+The model receives collected page URLs, metadata, headings, image URLs and alt text, structured-data types, text excerpts and findings. Analysis uses the first 500 words per collected HTML page and up to five finding examples per check. Report generation and review also receive full finding records and prepared evidence; review includes the current report. These data leave your machine through OpenRouter and its selected model provider. Local execution does not mean offline analysis.
+
+The API key is read only from `.env` beside the selected configuration, without shell sourcing or environment-variable interpolation. It is used for authentication and is not intentionally included in model prompts or result files. The model connection verifies TLS certificates. The site crawler deliberately permits invalid site certificates so that the certificate check can report them.
+
+`attempts.jsonl` records phase, role, model, attempt number, duration, outcome, error code, HTTP status, input/output tokens, reasoning tokens when reported (`reasoning_tokens`), visible response length in characters (`visible_output_chars`), normalized `finish_reason`, a validated provider identifier (`provider`) and reported USD cost. The text of reasoning is not recorded. Unknown finish reasons use `unknown`; unavailable provider identifiers use `null`. Missing usage values are `null`; reported zero remains zero. Summary totals add known values and count attempts with unknown values. A network interruption can leave actual charges unknown, so the local journal is not a replacement for the OpenRouter bill.
+
+Local reports can contain site content and URLs. Keep `.env`, personal configurations and run outputs out of version control. If you use custom configuration names or output paths, add those destinations to your own ignore rules as needed. `.gitignore` does not protect files already tracked by Git.
+
+## Documentation and license
+
+- [English SEO audit guide](./docs/instructions/en/guide.md) — criteria, interpretation and recommendations supplied to the model.
+- [Russian SEO audit guide](./docs/instructions/ru/guide.md) — guide for readers.
 - [Rule registry](./criteria/rules.yaml) — check IDs, thresholds and severity levels.
 - [Configuration example](./config.example.yaml) and [key-file example](./.env.example).
 - [Agent operating instructions](./AGENTS.md) — scope and evidence rules for assisted operation.
@@ -240,7 +273,5 @@ The overall time budget is not a hard wall-clock cutoff: an operation already in
 Runtime code is in `scripts/`. Model instructions and the report template are in `prompts/`.
 
 When reporting a problem, include the agent version, platform, safe error code and relevant attempt metadata. Remove keys, private URLs and sensitive page content. Changes to SEO criteria, thresholds or result semantics require an explicit decision; update both README languages together when behavior changes.
-
-## License
 
 [MIT](../../LICENSE)
