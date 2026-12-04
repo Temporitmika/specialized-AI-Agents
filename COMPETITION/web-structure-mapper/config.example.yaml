@@ -1,0 +1,27 @@
+site: https://requests.readthedocs.io/
+language: en
+competitors:
+  - https://www.python-httpx.org/
+crawl:
+  max_pages_per_site: 100
+  max_requests_per_site: 300
+  delay_sec: 1
+  timeout_sec: 30
+models:
+  author:
+    model: AUTHOR_MODEL_ID
+    context_tokens: 64000
+    max_input_tokens: 48000
+    max_output_tokens: 16000
+    timeout: 180
+  critic:
+    model: CRITIC_MODEL_ID
+    context_tokens: 40000
+    max_input_tokens: 24000
+    max_output_tokens: 16000
+    timeout: 120
+  author_max_calls: 16
+  critic_max_calls: 3
+output:
+  directory: runs
+  save_model_io: true
