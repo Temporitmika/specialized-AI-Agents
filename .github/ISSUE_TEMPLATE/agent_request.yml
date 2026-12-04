@@ -1,0 +1,31 @@
+name: Agent request
+description: Suggest a new agent.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task and intended user
+      description: What should the agent do, and who would use it?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input and expected output
+      description: Show what a user would give the agent and what they should get back. Use fictional data.
+    validations:
+      required: true
+  - type: textarea
+    id: services
+    attributes:
+      label: External services and costs
+      description: Which services would the agent require, and what costs could they involve?
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: Difference from existing agents
+      description: How would this agent differ from agents already in this repository?
+    validations:
+      required: true

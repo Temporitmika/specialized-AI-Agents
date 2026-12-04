@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a problem with an agent
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remove API keys, tokens, and client data from your report and any excerpts.
+        Report suspected vulnerabilities privately to support@temporitmika.ru.
+  - type: input
+    id: agent
+    attributes:
+      label: Agent name
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: If you downloaded a ZIP and do not know the commit, give the download date.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python version
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Command and steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model name, if applicable
+  - type: textarea
+    id: log
+    attributes:
+      label: Short log excerpt, if available
+      description: Remove API keys, tokens, and client data before pasting.
